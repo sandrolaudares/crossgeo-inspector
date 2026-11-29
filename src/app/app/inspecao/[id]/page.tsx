@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { ArenaDashboard } from "@/components/arena-dashboard";
 import { InfraStudio } from "@/components/infra-studio";
 import { Workspace } from "@/components/workspace";
+import { canSeeInspectionPage, requireInspectionPage } from "@/lib/access";
 import { listAnnotations, type StoredAnnotation } from "@/lib/annotations";
 import { live, requestOrigin } from "@/lib/live";
 import { getBundle } from "@/lib/store";
@@ -10,6 +11,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if (!(await canSeeInspectionPage(id))) return { title: "Vistoria" };
   const bundle = getBundle(id);
   return { title: bundle?.inspection.title ?? "Vistoria" };
 }
@@ -17,6 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function InspectionPage({ params }: { params: Promise<{ id: string }> }) {
   await live();
   const { id } = await params;
+  await requireInspectionPage(id);
   const bundle = getBundle(id);
   if (!bundle) notFound();
   if (id === "demo-obra") return <ArenaDashboard />;

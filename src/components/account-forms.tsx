@@ -83,8 +83,9 @@ export function RegisterForm() {
   );
 }
 
-export function LoginForm() {
+export function LoginForm({ next }: { next?: string } = {}) {
   const router = useRouter();
+  const target = safeNext(next);
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
@@ -117,7 +118,7 @@ export function LoginForm() {
           setInfo(body.message ?? "Enviamos um código para o seu e-mail.");
           return;
         }
-        router.push("/app");
+        router.push(target);
         router.refresh();
       }}
     >
@@ -173,4 +174,10 @@ export function AdminLogin() {
       <Button type="submit" className="h-10">Entrar</Button>
     </form>
   );
+}
+
+/** Only same-site paths under /app are accepted as a post-login destination. */
+function safeNext(next?: string) {
+  if (!next || !next.startsWith("/app") || next.startsWith("//") || next.includes("\\")) return "/app";
+  return next;
 }
