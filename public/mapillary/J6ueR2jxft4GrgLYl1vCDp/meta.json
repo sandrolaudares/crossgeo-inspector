@@ -1,0 +1,93 @@
+{
+  "sequence": "J6ueR2jxft4GrgLYl1vCDp",
+  "place": "Mariana, MG",
+  "company": "Samarco — Complexo Germano",
+  "hint": "pano guigandra 2024 468 hits",
+  "image_count": 500,
+  "date_min": "2024-07-31",
+  "date_max": "2024-07-31",
+  "creators": [
+    "guigandra"
+  ],
+  "is_pano": true,
+  "pano_count": 500,
+  "camera_types": [
+    "spherical"
+  ],
+  "bbox": [
+    -43.491445833333,
+    -20.258286111111,
+    -43.458571944444,
+    -20.165858888889
+  ],
+  "centroid": [
+    -43.480149381178045,
+    -20.205804873721316
+  ],
+  "sample_image_ids": [
+    "7728926033897214",
+    "472194545604048",
+    "1464583667535967",
+    "1158106048745870",
+    "1423586265622117"
+  ],
+  "samples": [
+    {
+      "id": "7728926033897214",
+      "path": "/workspace/inspector-v3-research/mapillary/J6ueR2jxft4GrgLYl1vCDp/sample_1_7728926033897214.jpg",
+      "captured_at": "2024-07-31",
+      "is_pano": true,
+      "lonlat": [
+        -43.475453611111,
+        -20.258286111111
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=7728926033897214"
+    },
+    {
+      "id": "472194545604048",
+      "path": "/workspace/inspector-v3-research/mapillary/J6ueR2jxft4GrgLYl1vCDp/sample_2_472194545604048.jpg",
+      "captured_at": "2024-07-31",
+      "is_pano": true,
+      "lonlat": [
+        -43.481369722222,
+        -20.228993611111
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=472194545604048"
+    },
+    {
+      "id": "1464583667535967",
+      "path": "/workspace/inspector-v3-research/mapillary/J6ueR2jxft4GrgLYl1vCDp/sample_3_1464583667535967.jpg",
+      "captured_at": "2024-07-31",
+      "is_pano": true,
+      "lonlat": [
+        -43.489012777778,
+        -20.204733055556
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=1464583667535967"
+    },
+    {
+      "id": "1158106048745870",
+      "path": "/workspace/inspector-v3-research/mapillary/J6ueR2jxft4GrgLYl1vCDp/sample_4_1158106048745870.jpg",
+      "captured_at": "2024-07-31",
+      "is_pano": true,
+      "lonlat": [
+        -43.480650833333,
+        -20.178581944444
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=1158106048745870"
+    },
+    {
+      "id": "1423586265622117",
+      "path": "/workspace/inspector-v3-research/mapillary/J6ueR2jxft4GrgLYl1vCDp/sample_5_1423586265622117.jpg",
+      "captured_at": "2024-07-31",
+      "is_pano": true,
+      "lonlat": [
+        -43.458571944444,
+        -20.172390555556
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=1423586265622117"
+    }
+  ],
+  "mapillary_url": "https://www.mapillary.com/app/?pKey=7728926033897214",
+  "license": "CC-BY-SA 4.0"
+}

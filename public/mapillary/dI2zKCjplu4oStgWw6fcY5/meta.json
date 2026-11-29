@@ -1,0 +1,93 @@
+{
+  "sequence": "dI2zKCjplu4oStgWw6fcY5",
+  "place": "Barão de Cocais, MG",
+  "company": "Vale — Gongo Soco / Córrego do Sítio",
+  "hint": "MuitoAlemdasFronteiras 2025 516 hits",
+  "image_count": 537,
+  "date_min": "2025-09-03",
+  "date_max": "2025-09-03",
+  "creators": [
+    "MuitoAlemdasFronteiras"
+  ],
+  "is_pano": false,
+  "pano_count": 0,
+  "camera_types": [
+    "fisheye"
+  ],
+  "bbox": [
+    -43.6223739,
+    -19.9669154,
+    -43.5324522,
+    -19.9366545
+  ],
+  "centroid": [
+    -43.588865628579114,
+    -19.958053007786546
+  ],
+  "sample_image_ids": [
+    "1304698544721893",
+    "1837467923507593",
+    "24593944353631682",
+    "2948438311993738",
+    "755019957399835"
+  ],
+  "samples": [
+    {
+      "id": "1304698544721893",
+      "path": "/workspace/inspector-v3-research/mapillary/dI2zKCjplu4oStgWw6fcY5/sample_1_1304698544721893.jpg",
+      "captured_at": "2025-09-03",
+      "is_pano": false,
+      "lonlat": [
+        -43.6223739,
+        -19.9638984
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=1304698544721893"
+    },
+    {
+      "id": "1837467923507593",
+      "path": "/workspace/inspector-v3-research/mapillary/dI2zKCjplu4oStgWw6fcY5/sample_2_1837467923507593.jpg",
+      "captured_at": "2025-09-03",
+      "is_pano": false,
+      "lonlat": [
+        -43.60928571915,
+        -19.963476877538
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=1837467923507593"
+    },
+    {
+      "id": "24593944353631682",
+      "path": "/workspace/inspector-v3-research/mapillary/dI2zKCjplu4oStgWw6fcY5/sample_3_24593944353631682.jpg",
+      "captured_at": "2025-09-03",
+      "is_pano": false,
+      "lonlat": [
+        -43.597125213894,
+        -19.963052823518
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=24593944353631682"
+    },
+    {
+      "id": "2948438311993738",
+      "path": "/workspace/inspector-v3-research/mapillary/dI2zKCjplu4oStgWw6fcY5/sample_4_2948438311993738.jpg",
+      "captured_at": "2025-09-03",
+      "is_pano": false,
+      "lonlat": [
+        -43.5685149,
+        -19.9531783
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=2948438311993738"
+    },
+    {
+      "id": "755019957399835",
+      "path": "/workspace/inspector-v3-research/mapillary/dI2zKCjplu4oStgWw6fcY5/sample_5_755019957399835.jpg",
+      "captured_at": "2025-09-03",
+      "is_pano": false,
+      "lonlat": [
+        -43.5324522,
+        -19.9366545
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=755019957399835"
+    }
+  ],
+  "mapillary_url": "https://www.mapillary.com/app/?pKey=1304698544721893",
+  "license": "CC-BY-SA 4.0"
+}

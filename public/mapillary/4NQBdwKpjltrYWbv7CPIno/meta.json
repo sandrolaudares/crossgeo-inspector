@@ -1,0 +1,93 @@
+{
+  "sequence": "4NQBdwKpjltrYWbv7CPIno",
+  "place": "Brumadinho, MG",
+  "company": "Vale — Córrego do Feijão",
+  "hint": "pano Amplomap360 2021 closer to dam",
+  "image_count": 190,
+  "date_min": "2021-04-24",
+  "date_max": "2021-04-24",
+  "creators": [
+    "Amplomap360"
+  ],
+  "is_pano": true,
+  "pano_count": 190,
+  "camera_types": [
+    "spherical"
+  ],
+  "bbox": [
+    -44.125653681253,
+    -20.156321320145,
+    -44.119304240979,
+    -20.145725688182
+  ],
+  "centroid": [
+    -44.12231794356403,
+    -20.151427860900608
+  ],
+  "sample_image_ids": [
+    "1268951956891191",
+    "3088668921421681",
+    "211502707580185",
+    "1245227155925126",
+    "570297484162026"
+  ],
+  "samples": [
+    {
+      "id": "1268951956891191",
+      "path": "/workspace/inspector-v3-research/mapillary/4NQBdwKpjltrYWbv7CPIno/sample_1_1268951956891191.jpg",
+      "captured_at": "2021-04-24",
+      "is_pano": true,
+      "lonlat": [
+        -44.120250278894,
+        -20.145725688182
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=1268951956891191"
+    },
+    {
+      "id": "3088668921421681",
+      "path": "/workspace/inspector-v3-research/mapillary/4NQBdwKpjltrYWbv7CPIno/sample_2_3088668921421681.jpg",
+      "captured_at": "2021-04-24",
+      "is_pano": true,
+      "lonlat": [
+        -44.119771113172,
+        -20.148471093193
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=3088668921421681"
+    },
+    {
+      "id": "211502707580185",
+      "path": "/workspace/inspector-v3-research/mapillary/4NQBdwKpjltrYWbv7CPIno/sample_3_211502707580185.jpg",
+      "captured_at": "2021-04-24",
+      "is_pano": true,
+      "lonlat": [
+        -44.121880264792,
+        -20.151590435161
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=211502707580185"
+    },
+    {
+      "id": "1245227155925126",
+      "path": "/workspace/inspector-v3-research/mapillary/4NQBdwKpjltrYWbv7CPIno/sample_4_1245227155925126.jpg",
+      "captured_at": "2021-04-24",
+      "is_pano": true,
+      "lonlat": [
+        -44.124795878242,
+        -20.154401408404
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=1245227155925126"
+    },
+    {
+      "id": "570297484162026",
+      "path": "/workspace/inspector-v3-research/mapillary/4NQBdwKpjltrYWbv7CPIno/sample_5_570297484162026.jpg",
+      "captured_at": "2021-04-24",
+      "is_pano": true,
+      "lonlat": [
+        -44.125145623307,
+        -20.155986067172
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=570297484162026"
+    }
+  ],
+  "mapillary_url": "https://www.mapillary.com/app/?pKey=1268951956891191",
+  "license": "CC-BY-SA 4.0"
+}

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="CrossGeo Inspector">
+  <trk><name>Amostra sintetica</name><trkseg>
+    <trkpt lat="-19.922900" lon="-43.938500"><ele>850</ele><time>2026-03-12T14:00:00Z</time></trkpt>
+    <trkpt lat="-19.922900" lon="-43.938452"><ele>850</ele><time>2026-03-12T14:00:01Z</time></trkpt>
+    <trkpt lat="-19.922900" lon="-43.938404"><ele>850</ele><time>2026-03-12T14:00:02Z</time></trkpt>
+    <trkpt lat="-19.922900" lon="-43.938357"><ele>850</ele><time>2026-03-12T14:00:03Z</time></trkpt>
+    <trkpt lat="-19.922900" lon="-43.938309"><ele>850</ele><time>2026-03-12T14:00:04Z</time></trkpt>
+    <trkpt lat="-19.922900" lon="-43.938261"><ele>850</ele><time>2026-03-12T14:00:05Z</time></trkpt>
+    <trkpt lat="-19.922900" lon="-43.938213"><ele>850</ele><time>2026-03-12T14:00:06Z</time></trkpt>
+    <trkpt lat="-19.922900" lon="-43.938165"><ele>850</ele><time>2026-03-12T14:00:07Z</time></trkpt>
+    <trkpt lat="-19.922900" lon="-43.938117"><ele>850</ele><time>2026-03-12T14:00:08Z</time></trkpt>
+  </trkseg></trk>
+</gpx>

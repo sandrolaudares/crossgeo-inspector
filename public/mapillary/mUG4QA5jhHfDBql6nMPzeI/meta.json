@@ -1,0 +1,93 @@
+{
+  "sequence": "mUG4QA5jhHfDBql6nMPzeI",
+  "place": "Parauapebas, PA",
+  "company": "Vale — Serra Norte N4/planta Carajás",
+  "hint": "pano Amplomap360 Jul/2026 near N4",
+  "image_count": 358,
+  "date_min": "2026-07-29",
+  "date_max": "2026-07-29",
+  "creators": [
+    "Amplomap360"
+  ],
+  "is_pano": true,
+  "pano_count": 358,
+  "camera_types": [
+    "spherical"
+  ],
+  "bbox": [
+    -50.153892077801,
+    -5.997091881025,
+    -50.12055271995,
+    -5.9756333104996
+  ],
+  "centroid": [
+    -50.13753498665378,
+    -5.9835692870574295
+  ],
+  "sample_image_ids": [
+    "2272465740242390",
+    "2294811924684475",
+    "1363887345703489",
+    "1666323561538645",
+    "1390870182918055"
+  ],
+  "samples": [
+    {
+      "id": "2272465740242390",
+      "path": "/workspace/inspector-v3-research/mapillary/mUG4QA5jhHfDBql6nMPzeI/sample_1_2272465740242390.jpg",
+      "captured_at": "2026-07-29",
+      "is_pano": true,
+      "lonlat": [
+        -50.12055271995,
+        -5.9932729254539
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=2272465740242390"
+    },
+    {
+      "id": "2294811924684475",
+      "path": "/workspace/inspector-v3-research/mapillary/mUG4QA5jhHfDBql6nMPzeI/sample_2_2294811924684475.jpg",
+      "captured_at": "2026-07-29",
+      "is_pano": true,
+      "lonlat": [
+        -50.132791687915,
+        -5.9903817962379
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=2294811924684475"
+    },
+    {
+      "id": "1363887345703489",
+      "path": "/workspace/inspector-v3-research/mapillary/mUG4QA5jhHfDBql6nMPzeI/sample_3_1363887345703489.jpg",
+      "captured_at": "2026-07-29",
+      "is_pano": true,
+      "lonlat": [
+        -50.138446221055,
+        -5.9811555225664
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=1363887345703489"
+    },
+    {
+      "id": "1666323561538645",
+      "path": "/workspace/inspector-v3-research/mapillary/mUG4QA5jhHfDBql6nMPzeI/sample_4_1666323561538645.jpg",
+      "captured_at": "2026-07-29",
+      "is_pano": true,
+      "lonlat": [
+        -50.14277602024,
+        -5.9764925407663
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=1666323561538645"
+    },
+    {
+      "id": "1390870182918055",
+      "path": "/workspace/inspector-v3-research/mapillary/mUG4QA5jhHfDBql6nMPzeI/sample_5_1390870182918055.jpg",
+      "captured_at": "2026-07-29",
+      "is_pano": true,
+      "lonlat": [
+        -50.153892077801,
+        -5.9784437640196
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=1390870182918055"
+    }
+  ],
+  "mapillary_url": "https://www.mapillary.com/app/?pKey=2272465740242390",
+  "license": "CC-BY-SA 4.0"
+}

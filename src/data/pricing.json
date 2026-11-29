@@ -1,0 +1,217 @@
+{
+  "title": "Preços públicos dos concorrentes do CrossGeo Inspector",
+  "checked_at": "2026-11-22",
+  "timezone": "America/Sao_Paulo",
+  "method": "Only official pricing pages or official help/FAQ were used for the Preço column. Third-party directories and blogs were not used as list prices. If the official page has no number, the price is 'Sob consulta (sem preço público)'. USD amounts are converted to BRL only as a labeled estimate.",
+  "fx": {
+    "pair": "USD/BRL",
+    "rate": 5.937879,
+    "source": "ExchangeRate-API (open.er-api.com)",
+    "url": "https://open.er-api.com/v6/latest/USD",
+    "time_last_update_utc": "Sun, 22 Nov 2026 00:02:32 +0000",
+    "checked_at_local": "2026-11-22 19:42 America/Sao_Paulo",
+    "note": "Used only for labeled BRL estimates. Not a Banco Central PTAX sell rate. Last PTAX fechamento retrieved via BrasilAPI was 2026-11-19, venda 5.8889 (weekend / no later bulletin in that API)."
+  },
+  "items": [
+    {
+      "app": "OpenSpace",
+      "entry_plan": "Core",
+      "public_price": false,
+      "price_table": "Sob consulta (sem preço público)",
+      "currency": null,
+      "amount": null,
+      "unit": "assinatura anual baseada no volume anual de construção (ACV), não por usuário nem por obra",
+      "billing": null,
+      "source_url": "https://www.openspace.ai/pricing/",
+      "date_checked": "2026-11-22",
+      "notes": "Página oficial de preços não publica valor. FAQ da mesma página: preço baseado no ACV e no nível Core ou Enterprise; Track é add-on. Uma página oficial da UE (https://www.openspace.ai/smb-pricing-webpage-eu/) informa mínimo de £ 10.000, mas isso não é um preço de lista do plano Core. Um post oficial do blog (19/03/2026, https://www.openspace.ai/blog/openspace-field-demo-faq/) diz que 'projects start at around $10,000' — valor aproximado, não lista oficial. Não usamos esses números na coluna Preço."
+    },
+    {
+      "app": "DroneDeploy",
+      "entry_plan": "Flight & Analysis (Individual Pilots)",
+      "public_price": true,
+      "price_table": "US$ 4.188 (est. R$ 24.867,84 / ano)",
+      "currency": "USD",
+      "amount": 4188,
+      "unit": "por licença de 1 usuário admin / ano",
+      "billing": "cobrança anual (a página também diz que licenças individuais podem escolher mensal, mas não publica o valor mensal)",
+      "source_url": "https://www.dronedeploy.com/pricing/",
+      "date_checked": "2026-11-22",
+      "brl_estimate": {
+        "amount": 24867.84,
+        "currency": "BRL",
+        "unit": "por ano",
+        "equivalent_monthly": 2072.32
+      },
+      "notes": "Menor plano publicado relevante para construção/mapeamento. Ag Lite custa US$ 1.908 / ano, mas é para pilotos de agricultura. Planos Aerial, Ground, Unified e Advanced são 'Get a custom quote' / 'Let's talk'. Há trial de 14 dias. Cobranças em USD. Ground capture não está incluído neste plano."
+    },
+    {
+      "app": "HoloBuilder (FARO Sphere XG / FARO Insight)",
+      "entry_plan": "Project (Progress Management)",
+      "public_price": false,
+      "price_table": "Sob consulta (sem preço público)",
+      "currency": null,
+      "amount": null,
+      "unit": "pacotes sob consulta, conforme tamanho, duração e requisitos do(s) projeto(s)",
+      "billing": null,
+      "source_url": "https://www.holobuilder.com/pricing/",
+      "date_checked": "2026-11-22",
+      "notes": "Página oficial descreve Project, Enterprise e Point Cloud Management e pede contato comercial. Sem valor publicado. Não usamos preços de diretórios terceiros (ex.: GetApp)."
+    },
+    {
+      "app": "Procore",
+      "entry_plan": "Sob medida (produtos escolhidos)",
+      "public_price": false,
+      "price_table": "Sob consulta (sem preço público)",
+      "currency": null,
+      "amount": null,
+      "unit": "taxa anual antecipada por produto, baseada no Annual Construction Volume (ACV); usuários ilimitados (exceto Field Productivity, precificado por FTE)",
+      "billing": "contrato anual",
+      "source_url": "https://www.procore.com/pricing",
+      "date_checked": "2026-11-22",
+      "notes": "A página oficial não publica tabela de preços. Não incluímos faixas de blogs ou Capterra na coluna Preço."
+    },
+    {
+      "app": "Fulcrum",
+      "entry_plan": "Professional",
+      "public_price": true,
+      "price_table": "US$ 43 (est. R$ 255,33 / usuário / mês)",
+      "currency": "USD",
+      "amount": 43,
+      "unit": "por licença de usuário / mês",
+      "billing": "assinatura anual obrigatória; mínimo de 5 usuários por organização",
+      "source_url": "https://www.fulcrumapp.com/pricing/",
+      "date_checked": "2026-11-22",
+      "brl_estimate": {
+        "amount": 255.33,
+        "currency": "BRL",
+        "unit": "por usuário / mês",
+        "minimum_5_users_monthly": 1276.64,
+        "minimum_5_users_yearly": 15319.73
+      },
+      "notes": "A página declara: '$43 US/user license/month'. Elite custa US$ 55 / usuário / mês. Enterprise é sob consulta. Com o mínimo de 5 usuários, o piso é US$ 215 / mês (est. R$ 1.276,64 / mês) ou US$ 2.580 / ano (est. R$ 15.319,73 / ano)."
+    },
+    {
+      "app": "SafetyCulture (Mitti / iAuditor)",
+      "entry_plan": "Premium",
+      "public_price": true,
+      "price_table": "US$ 24 (est. R$ 142,51 / usuário / mês, cobrança anual)",
+      "currency": "USD",
+      "amount": 24,
+      "unit": "por assento / mês, com cobrança anual (US$ 29 / assento / mês no pagamento mensal)",
+      "billing": "anual (17% de economia) ou mensal",
+      "source_url": "https://mitti.com/pricing",
+      "date_checked": "2026-11-22",
+      "brl_estimate": {
+        "amount_annual_billing_monthly": 142.51,
+        "amount_month_to_month": 172.2,
+        "currency": "BRL",
+        "unit": "por assento / mês"
+      },
+      "notes": "safetyculture.com/pricing redireciona oficialmente para mitti.com/pricing (Mitti by SafetyCulture). Schema da página usa priceCurrency USD: Premium US$ 24 (anual) ou US$ 29 (mensal). Existe plano Free a US$ 0 (até 10 pessoas, 5 templates ativos, recursos básicos) — não é equivalente a 'todos os recursos'. Enterprise é preço sob consulta. Há também preço por local (location-based), sem valor publicado."
+    },
+    {
+      "app": "Mapillary",
+      "entry_plan": "Plataforma e API (uso livre)",
+      "public_price": true,
+      "price_table": "US$ 0 — 100% gratuito",
+      "currency": "USD",
+      "amount": 0,
+      "unit": "sem cobrança (uso comercial ou não comercial)",
+      "billing": null,
+      "source_url": "https://help.mapillary.com/hc/en-us/articles/8348198426396-Mapillary-FAQ",
+      "date_checked": "2026-11-22",
+      "notes": "FAQ oficial: 'No, Mapillary is 100% free to use—for any use case!' e que, após a aquisição pela Meta em 2020, a plataforma passou a ser inteiramente gratuita. A matéria do help center está datada de 10/12/2024; o texto continuava publicado na verificação de 22/11/2026. Sujeito a limites de taxa da API, não a uma mensalidade."
+    },
+    {
+      "app": "Pix4D (PIX4Dcloud)",
+      "entry_plan": "Starter",
+      "public_price": true,
+      "price_table": "US$ 107,50 / mês (est. R$ 638,32 / mês; US$ 1.290 / ano, est. R$ 7.659,86 / ano)",
+      "currency": "USD",
+      "amount": 1290,
+      "amount_monthly_equivalent": 107.5,
+      "unit": "assinatura, precificada por mês, cobrada anualmente (impostos exclusos); usuários ilimitados",
+      "billing": "anual (página mostra US$ 1.548 riscado e US$ 1.290 / ano)",
+      "source_url": "https://www.pix4d.com/pricing/pix4dcloud/",
+      "date_checked": "2026-11-22",
+      "brl_estimate": {
+        "amount_yearly": 7659.86,
+        "amount_monthly_equivalent": 638.32,
+        "currency": "BRL"
+      },
+      "notes": "PIX4Dcloud é o produto de progresso de obra / colaboração online. Starter é o plano de entrada publicado. Pro custa US$ 374,17 / mês (US$ 4.490 / ano, billed yearly, excl. taxes). Enterprise é custom. PIX4Dmapper (fotogrametria desktop) tem preço próprio: US$ 332,50 / mês, US$ 3.990 / ano (https://www.pix4d.com/pricing/pix4dmapper/)."
+    },
+    {
+      "app": "Sitemark",
+      "entry_plan": "Pacotes flexíveis",
+      "public_price": false,
+      "price_table": "Sob consulta (sem preço público)",
+      "currency": null,
+      "amount": null,
+      "unit": "pacotes conforme número de sites e outras variáveis",
+      "billing": null,
+      "source_url": "https://www.sitemark.com/pricing/",
+      "date_checked": "2026-11-22",
+      "notes": "FAQ oficial: 'Our pricing packages are based on various factors, including the number of sites and other variables. Get in touch with us to learn more.' Sem valor numérico."
+    },
+    {
+      "app": "Obra Prima",
+      "entry_plan": "Monet (plano de entrada)",
+      "public_price": true,
+      "price_table": "A partir de R$ 399,20 / mês",
+      "currency": "BRL",
+      "amount": 399.2,
+      "unit": "por mês (preço de entrada publicado; não é por usuário avulso)",
+      "billing": "mensal (a landing de sócio afirma 'sem fidelidade longa')",
+      "source_url": "https://obraprima.eng.br/planos/",
+      "date_checked": "2026-11-22",
+      "notes": "Página oficial de planos (https://obraprima.eng.br/planos/) publica apenas 'Planos a partir de R$ 399,20 / mês' e nomeia Monet, Van Gogh, Da Vinci e Munch, sem detalhar o preço de cada um nessa página. A landing oficial https://obraprima.eng.br/socio-de-construtora/ lista: Monet R$ 399,00 / mês (2 obras, 1 usuário, 2 GB); Van Gogh R$ 509,00 / mês (3–5 obras, 3 usuários); Da Vinci R$ 679,00 / mês (obras ilimitadas); Munch R$ 849,00 / mês (multi-CNPJ). Há diferença de R$ 0,20 entre 'a partir de R$ 399,20' (planos) e 'R$ 399,00' (Monet na landing). Na tabela usamos o valor da página de planos."
+    },
+    {
+      "app": "Construtivo",
+      "entry_plan": "Gestão e Supervisão de Obras / Colaborativo",
+      "public_price": false,
+      "price_table": "Sob consulta (sem preço público)",
+      "currency": null,
+      "amount": null,
+      "unit": "proposta comercial (não publicada)",
+      "billing": null,
+      "source_url": "https://construtivo.com/o-que-fazemos/gestao-e-supervisao-de-obras/",
+      "date_checked": "2026-11-22",
+      "notes": "Nenhuma página oficial de preços com valor numérico foi encontrada no site da Construtivo ou do Colaborativo. Não usamos um ticket de 2020 citado em reportagem antiga."
+    },
+    {
+      "app": "Outros apps de diário de obra (Vobi, Mobuss Construção, Sienge Construpoint, Prevision)",
+      "entry_plan": "Vários (consulta comercial)",
+      "public_price": false,
+      "price_table": "Sob consulta (sem preço público)",
+      "currency": null,
+      "amount": null,
+      "unit": "proposta comercial (não publicada nas páginas oficiais verificadas)",
+      "billing": null,
+      "source_url": "https://www.vobi.com.br/funcionalidades/diario-de-obra",
+      "additional_urls": [
+        "https://www.mobussconstrucao.com.br/modulo/diario-de-obras/",
+        "https://sienge.com.br/construpoint/",
+        "https://sienge.com.br/prevision-obras/"
+      ],
+      "date_checked": "2026-11-22",
+      "notes": "Verificadas páginas oficiais de Vobi, Mobuss (diário de obras), Sienge Construpoint e Prevision Obras: nenhuma publica tabela de preços. A Vobi descreve assinatura trimestral/anual/bienal na central de ajuda, sem valor. Não usamos menções não confirmadas em páginas de convite."
+    },
+    {
+      "app": "CrossGeo Inspector",
+      "entry_plan": "Todos os recursos",
+      "public_price": true,
+      "price_table": "Sempre grátis",
+      "currency": "BRL",
+      "amount": 0,
+      "unit": "produto inteiro, sem plano pago",
+      "billing": "gratuito, sem cartão; cadastro com e-mail e telefone válidos só para criar projetos (demos abertos)",
+      "source_url": "https://inspector.crossgeo.com.br/",
+      "date_checked": "2026-11-22",
+      "notes": "Posicionamento definido pelo dono do produto: sempre grátis, não 'comece grátis'. Sem preço, plano ou cartão.",
+      "is_crossgeo": true
+    }
+  ]
+}

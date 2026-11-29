@@ -1,0 +1,93 @@
+{
+  "sequence": "F2h714yqeA80iJCBbpdork",
+  "place": "São Gonçalo do Rio Abaixo, MG",
+  "company": "Vale — Mina Brucutu",
+  "hint": "pano Amplomap360 2021 432 hits",
+  "image_count": 500,
+  "date_min": "2021-09-10",
+  "date_max": "2021-09-10",
+  "creators": [
+    "Amplomap360"
+  ],
+  "is_pano": true,
+  "pano_count": 500,
+  "camera_types": [
+    "spherical"
+  ],
+  "bbox": [
+    -43.454781511014,
+    -19.890672327519,
+    -43.406392108508,
+    -19.876478033179
+  ],
+  "centroid": [
+    -43.43296284330444,
+    -19.88492243239361
+  ],
+  "sample_image_ids": [
+    "1032124500960924",
+    "281376217137969",
+    "538432673916412",
+    "183803437220913",
+    "447071630008848"
+  ],
+  "samples": [
+    {
+      "id": "1032124500960924",
+      "path": "/workspace/inspector-v3-research/mapillary/F2h714yqeA80iJCBbpdork/sample_1_1032124500960924.jpg",
+      "captured_at": "2021-09-10",
+      "is_pano": true,
+      "lonlat": [
+        -43.454781511014,
+        -19.888575659438
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=1032124500960924"
+    },
+    {
+      "id": "281376217137969",
+      "path": "/workspace/inspector-v3-research/mapillary/F2h714yqeA80iJCBbpdork/sample_2_281376217137969.jpg",
+      "captured_at": "2021-09-10",
+      "is_pano": true,
+      "lonlat": [
+        -43.444014602029,
+        -19.890672327519
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=281376217137969"
+    },
+    {
+      "id": "538432673916412",
+      "path": "/workspace/inspector-v3-research/mapillary/F2h714yqeA80iJCBbpdork/sample_3_538432673916412.jpg",
+      "captured_at": "2021-09-10",
+      "is_pano": true,
+      "lonlat": [
+        -43.43359657122,
+        -19.885940562924
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=538432673916412"
+    },
+    {
+      "id": "183803437220913",
+      "path": "/workspace/inspector-v3-research/mapillary/F2h714yqeA80iJCBbpdork/sample_4_183803437220913.jpg",
+      "captured_at": "2021-09-10",
+      "is_pano": true,
+      "lonlat": [
+        -43.422561124249,
+        -19.881252389054
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=183803437220913"
+    },
+    {
+      "id": "447071630008848",
+      "path": "/workspace/inspector-v3-research/mapillary/F2h714yqeA80iJCBbpdork/sample_5_447071630008848.jpg",
+      "captured_at": "2021-09-10",
+      "is_pano": true,
+      "lonlat": [
+        -43.406392108508,
+        -19.876478033179
+      ],
+      "mapillary_url": "https://www.mapillary.com/app/?pKey=447071630008848"
+    }
+  ],
+  "mapillary_url": "https://www.mapillary.com/app/?pKey=1032124500960924",
+  "license": "CC-BY-SA 4.0"
+}
