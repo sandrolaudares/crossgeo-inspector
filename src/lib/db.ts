@@ -179,6 +179,8 @@ function migrate(db: Database.Database) {
   ensureColumn(db, "frames", "credit_author", "TEXT");
   ensureColumn(db, "frames", "credit_license", "TEXT");
   ensureColumn(db, "frames", "credit_url", "TEXT");
+  ensureColumn(db, "frames", "mapillary_image_id", "TEXT");
+  ensureColumn(db, "campaigns", "mapillary_sequence_id", "TEXT");
 }
 
 function ensureColumn(db: Database.Database, table: string, column: string, type: string) {

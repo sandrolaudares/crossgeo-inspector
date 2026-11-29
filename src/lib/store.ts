@@ -28,6 +28,8 @@ export type Bundle = {
     notes: string;
     track: LineString | null;
     color: string;
+    /** Sequência pública do Mapillary de onde vieram os quadros, quando houver. */
+    mapillarySequenceId: string | null;
   }[];
   frames: {
     id: string;
@@ -44,6 +46,8 @@ export type Bundle = {
     creditAuthor: string | null;
     creditLicense: string | null;
     creditUrl: string | null;
+    /** Imagem do Mapillary que originou o quadro: abre o visor tipo Street View. */
+    mapillaryImageId: string | null;
   }[];
   pendencias: {
     id: string;
@@ -167,6 +171,7 @@ function bundleFrom(inspection: InspectionSql): Bundle {
       captured_at: string;
       notes: string;
       track_json: string | null;
+      mapillary_sequence_id: string | null;
     }[]
   ).map((row, index) => ({
     id: row.id,
@@ -175,6 +180,7 @@ function bundleFrom(inspection: InspectionSql): Bundle {
     notes: row.notes,
     track: parseJson<LineString>(row.track_json),
     color: CAMPAIGN_COLORS[index % CAMPAIGN_COLORS.length],
+    mapillarySequenceId: row.mapillary_sequence_id ?? null,
   }));
   const frames = (
     db.prepare(
@@ -196,6 +202,7 @@ function bundleFrom(inspection: InspectionSql): Bundle {
       credit_author: string | null;
       credit_license: string | null;
       credit_url: string | null;
+      mapillary_image_id: string | null;
     }[]
   ).map((row) => ({
     id: row.id,
@@ -212,6 +219,7 @@ function bundleFrom(inspection: InspectionSql): Bundle {
     creditAuthor: row.credit_author,
     creditLicense: row.credit_license,
     creditUrl: row.credit_url,
+    mapillaryImageId: row.mapillary_image_id || mapillaryIdFromUrl(row.credit_url),
   }));
   const observations = (
     db.prepare(
@@ -522,4 +530,17 @@ export function frameBelongsTo(frameId: string, inspectionId: string) {
 
 export function perimeterVertexCount(perimeter: GeoFeature | null) {
   return featureBounds(perimeter).length;
+}
+
+/** Quadros importados do Mapillary guardam o link de origem (…?pKey=<id>); dele sai o id da imagem. */
+function mapillaryIdFromUrl(url: string | null): string | null {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    if (!/(^|\.)mapillary\.com$/.test(parsed.hostname)) return null;
+    const key = parsed.searchParams.get("pKey") ?? parsed.searchParams.get("image_key");
+    return key && /^\d{6,20}$/.test(key) ? key : null;
+  } catch {
+    return null;
+  }
 }

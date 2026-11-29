@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { MapillaryView } from "./mapillary-view";
 import { ObraSuite } from "./obra-suite";
 import { PhotoMap } from "./photo-map";
 import { ModuleIcon } from "./module-icon";
@@ -53,6 +54,8 @@ export function Workspace({
   const [vertices, setVertices] = useState<{ lat: number; lng: number }[]>([]);
   const [compareAt, setCompareAt] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
+  const [view, setView] = useState<"street" | "foto">("street");
+  const [between, setBetween] = useState<string | null>(null);
 
   const moduleInfo = MODULES[bundle.inspection.module];
   const filtered = useMemo(
@@ -64,6 +67,21 @@ export function Workspace({
   const observations = active
     ? bundle.observations.filter((item) => item.frameId === active.id)
     : [];
+  const streetId = active?.mapillaryImageId ?? null;
+  const street = view === "street" && Boolean(streetId);
+  const onStreetMove = useCallback(
+    (imageId: string) => {
+      const frame = filtered.find((item) => item.mapillaryImageId === imageId);
+      if (frame) {
+        setBetween(null);
+        setActiveId(frame.id);
+        setPin(null);
+      } else {
+        setBetween(imageId);
+      }
+    },
+    [filtered],
+  );
   const maxDistance = Math.max(1, ...bundle.frames.map((frame) => frame.distanceM));
 
   function imageUrl(id: string) {
@@ -74,6 +92,7 @@ export function Workspace({
     if (!filtered.length || activeIndex < 0) return;
     const next = filtered[(activeIndex + step + filtered.length) % filtered.length];
     setActiveId(next.id);
+    setBetween(null);
     setPin(null);
   }
 
@@ -82,6 +101,8 @@ export function Workspace({
       const target = event.target as HTMLElement | null;
       const tag = target?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target?.isContentEditable) return;
+      // Dentro do visor Street View as setas do teclado andam pela sequência do próprio visor.
+      if (target?.closest?.("[data-street-view]")) return;
       if (event.key === "ArrowRight") {
         event.preventDefault();
         go(1);
@@ -385,7 +406,52 @@ export function Workspace({
                       </Button>
                     </div>
                   </div>
-                  <div className="relative overflow-hidden rounded-xl border border-border bg-ink">
+                  {streetId ? (
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <div className="inline-flex rounded-lg border border-border p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => setView("street")}
+                          className={`rounded-md px-3 py-1.5 ${street ? "bg-primary text-white" : ""}`}
+                        >
+                          Street View
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setView("foto")}
+                          className={`rounded-md px-3 py-1.5 ${!street ? "bg-primary text-white" : ""}`}
+                        >
+                          Foto
+                        </button>
+                      </div>
+                      <span className="text-muted-foreground">
+                        {street
+                          ? "Arraste a foto e use as setas dentro dela para andar pela rua."
+                          : "Foto guardada na vistoria; clique para marcar observações."}
+                      </span>
+                    </div>
+                  ) : null}
+                  {street && streetId ? (
+                    <MapillaryView
+                      imageId={streetId}
+                      onMove={onStreetMove}
+                      className="h-[min(58vh,520px)] min-h-72 w-full overflow-hidden rounded-xl border border-border bg-ink"
+                      fallback={
+                        <div className="overflow-hidden rounded-xl border border-border bg-ink">
+                          <img src={imageUrl(active.id)} alt={`Quadro ${active.seq}`} className="mx-auto max-h-[58vh] w-full object-contain" />
+                        </div>
+                      }
+                    />
+                  ) : null}
+                  {street && between ? (
+                    <p className="text-xs text-muted-foreground">
+                      Imagem intermediária da sequência no Mapillary (entre os quadros guardados).{" "}
+                      <a className="underline" href={`https://www.mapillary.com/app/?pKey=${between}`} target="_blank" rel="noreferrer">
+                        ver no Mapillary
+                      </a>
+                    </p>
+                  ) : null}
+                  <div className={`relative overflow-hidden rounded-xl border border-border bg-ink ${street ? "hidden" : ""}`}>
                     <img
                       src={imageUrl(active.id)}
                       alt={`Quadro ${active.seq}`}
@@ -437,6 +503,18 @@ export function Workspace({
                           · <a className="underline" href={active.creditUrl} target="_blank" rel="noreferrer">origem</a>
                         </>
                       ) : null}
+                      {(() => {
+                        const sequence = bundle.campaigns.find((item) => item.id === active.campaignId)?.mapillarySequenceId;
+                        return sequence ? (
+                          <>
+                            {" "}
+                            · sequência{" "}
+                            <a className="underline" href={`https://www.mapillary.com/app/?pKey=${active.mapillaryImageId ?? ""}&focus=photo`} target="_blank" rel="noreferrer">
+                              {sequence}
+                            </a>
+                          </>
+                        ) : null;
+                      })()}
                     </p>
                   ) : null}
                 </>
