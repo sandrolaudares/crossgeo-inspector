@@ -7,27 +7,15 @@ import { Button, buttonVariants } from "@/components/ui/button";
 
 export function AppHeader({ userName }: { userName: string | null }) {
   const router = useRouter();
+  const link = `${buttonVariants({ variant: "ghost" })} shrink-0 px-2 sm:px-2.5`;
   return (
     <header className="no-print sticky top-0 z-40 border-b border-border bg-white/92 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
+      {/* Mobile: logo + account action on the first row, links on a second row that scrolls on its own.
+          From sm up everything sits on one row. The page itself never scrolls sideways. */}
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:h-16 sm:flex-nowrap sm:py-0">
         <Logo href="/app" />
         <span className="hidden rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white sm:inline">Sempre grátis</span>
-        <nav className="ml-auto flex items-center gap-1 sm:gap-2">
-          <Link href="/app" className={buttonVariants({ variant: "ghost" })}>
-            Painel
-          </Link>
-          <Link href="/app/inspecao/demo-obra" className={buttonVariants({ variant: "ghost" })}>
-            Obra
-          </Link>
-          <Link href="/app/alertas" className={buttonVariants({ variant: "ghost" })}>
-            Alertas
-          </Link>
-          <Link href="/app/nova" className={buttonVariants({ variant: "ghost" })}>
-            Nova vistoria
-          </Link>
-          <Link href="/" className={buttonVariants({ variant: "ghost" })}>
-            Site
-          </Link>
+        <div className="ml-auto shrink-0 sm:order-last sm:ml-0">
           {userName ? (
             <Button
               variant="outline"
@@ -41,9 +29,30 @@ export function AppHeader({ userName }: { userName: string | null }) {
             </Button>
           ) : (
             <Link href="/cadastro" className={buttonVariants()}>
-              Criar conta — sempre grátis
+              <span className="sm:hidden">Criar conta</span>
+              <span className="hidden sm:inline">Criar conta — sempre grátis</span>
             </Link>
           )}
+        </div>
+        <nav
+          aria-label="Navegação"
+          className="order-last -mx-2 flex w-[calc(100%+1rem)] min-w-0 items-center gap-1 overflow-x-auto px-2 pb-1 sm:order-none sm:mx-0 sm:ml-auto sm:w-auto sm:gap-2 sm:overflow-visible sm:px-0 sm:pb-0"
+        >
+          <Link href="/app" className={link}>
+            Painel
+          </Link>
+          <Link href="/app/inspecao/demo-obra" className={link}>
+            Obra
+          </Link>
+          <Link href="/app/alertas" className={link}>
+            Alertas
+          </Link>
+          <Link href="/app/nova" className={link}>
+            Nova vistoria
+          </Link>
+          <Link href="/" className={link}>
+            Site
+          </Link>
         </nav>
       </div>
     </header>

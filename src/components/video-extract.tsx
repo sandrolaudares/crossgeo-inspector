@@ -280,7 +280,7 @@ export function VideoExtract({ inspectionId }: { inspectionId: string }) {
           </Button>
         </div>
         {previews.length ? (
-          <div className="flex gap-2 overflow-x-auto">
+          <div className="flex min-w-0 gap-2 overflow-x-auto">
             {previews.map((preview) => (
               <figure key={preview.url} className="shrink-0">
                 <img src={preview.url} alt="" className="h-20 w-32 rounded-md object-cover" />

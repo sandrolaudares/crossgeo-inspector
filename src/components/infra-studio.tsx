@@ -29,7 +29,7 @@ export function InfraStudio({ annotations }: { annotations: CatalogAnnotation[] 
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-6">
-      <div className="flex gap-2 overflow-x-auto">
+      <div className="flex min-w-0 gap-2 overflow-x-auto">
         {sequences.map((item) => (
           <button
             key={item.sequence}

@@ -446,7 +446,7 @@ export function Workspace({
             </section>
           </div>
 
-          <div className="no-print flex gap-2 overflow-x-auto pb-1">
+          <div className="no-print flex min-w-0 gap-2 overflow-x-auto pb-1">
             <FilterChip active={campaignFilter === "all"} onClick={() => setCampaignFilter("all")}>
               Todas as campanhas
             </FilterChip>
@@ -461,7 +461,7 @@ export function Workspace({
               </FilterChip>
             ))}
           </div>
-          <div className="no-print flex gap-2 overflow-x-auto pb-1">
+          <div className="no-print flex min-w-0 gap-2 overflow-x-auto pb-1">
             {filtered.map((frame) => (
               <button
                 key={frame.id}

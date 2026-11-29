@@ -171,13 +171,13 @@ export function StreetViewer({
   const activeMark = visible.find((item) => item.mark && item.targetIds.includes(frame?.id ?? "") && item.targetIds.length === 1)?.mark;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-4">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">{disclaimer}</p>
       </div>
-      <div className="grid gap-3 xl:grid-cols-[minmax(0,1.2fr)_320px]">
-        <div className="flex flex-col gap-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-[minmax(0,1.2fr)_320px]">
+        <div className="flex min-w-0 flex-col gap-3">
           <div
             className="relative h-[min(62vh,560px)] overflow-hidden rounded-xl bg-ink"
             onPointerDown={(event) => {
@@ -222,7 +222,7 @@ export function StreetViewer({
               <Button variant="secondary" onClick={() => go(1)}>Próximo</Button>
             </div>
           </div>
-          <div className="flex gap-2 overflow-x-auto pb-1">
+          <div className="flex min-w-0 gap-2 overflow-x-auto pb-1">
             {frames.map((item, itemIndex) => (
               <button
                 key={item.id}
@@ -280,7 +280,7 @@ export function StreetViewer({
         </div>
       </div>
 
-      <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <section className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <form
           className="rounded-xl border border-border bg-white p-4"
           onSubmit={(event) => {
@@ -309,7 +309,7 @@ export function StreetViewer({
               </button>
             ))}
           </div>
-          <div className="mt-3 flex gap-2">
+          <div className="mt-3 flex flex-wrap gap-2">
             {(["baixa", "media", "alta"] as const).map((level) => (
               <Button key={level} type="button" variant={severity === level ? "default" : "outline"} onClick={() => setSeverity(level)}>
                 {level === "media" ? "Média" : level === "alta" ? "Alta" : "Baixa"}

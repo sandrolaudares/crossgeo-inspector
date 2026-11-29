@@ -49,7 +49,7 @@ export function ObraSuite({
             <p className="text-sm text-muted-foreground">O mesmo conjunto, em fotografias públicas de datas diferentes.</p>
           </div>
         </div>
-        <ol className="mt-4 flex gap-2 overflow-x-auto pb-1">
+        <ol className="mt-4 flex min-w-0 gap-2 overflow-x-auto pb-1">
           {bundle.campaigns.map((campaign, index) => (
             <li key={campaign.id} className="min-w-44 flex-1 rounded-lg bg-sand px-3 py-2">
               <p className="text-xs font-semibold text-primary">{String(index + 1).padStart(2, "0")}</p>
