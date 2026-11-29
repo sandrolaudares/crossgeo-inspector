@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PhotoMap } from "./photo-map";
+import { SketchImage, SketchToolbar, type SketchItem } from "./photo-sketch";
+import { dateTimeValueToIso, localDateTimeValue, shapeComplete, SHAPE_LABELS, type Shape, type ShapeKind } from "@/lib/shapes";
 import { ANNOTATION_PRESETS, presetById } from "@/lib/presets";
 import { Button } from "@/components/ui/button";
 
@@ -23,7 +25,10 @@ export type SeqAnnotation = {
   assignee: string;
   dueOn: string;
   targetIds: string[];
-  mark: { kind: "box" | "arrow"; x: number; y: number; w: number; h: number } | null;
+  /** Desenho na foto (ponto, linha ou polígono), quando a anotação tem uma imagem só. */
+  mark: Shape | null;
+  /** Data e hora informadas pelo usuário (ISO). */
+  observedAt?: string | null;
 };
 
 export function StreetViewer({
@@ -59,15 +64,18 @@ export function StreetViewer({
   const [assignee, setAssignee] = useState("");
   const [dueOn, setDueOn] = useState("");
   const [filter, setFilter] = useState("todas");
-  const [draw, setDraw] = useState<"box" | "arrow" | null>(null);
-  const [mark, setMark] = useState<SeqAnnotation["mark"]>(null);
+  const [draw, setDraw] = useState<ShapeKind | null>(null);
+  const [mark, setMark] = useState<Shape | null>(null);
+  const [observedAt, setObservedAt] = useState(() => localDateTimeValue());
+  const [saveError, setSaveError] = useState("");
   const [lasso, setLasso] = useState(false);
   const [token, setToken] = useState<string | null>(null);
   const anchor = useRef<string | null>(null);
   const liveRef = useRef<HTMLDivElement>(null);
   const frame = frames[index];
   const color = presetById(category).color;
-  const live = Boolean(token && persist?.scope === "mapillary");
+  // Enquanto desenha, mostra a foto guardada (o desenho precisa de coordenadas fixas na imagem).
+  const live = Boolean(token && persist?.scope === "mapillary" && !draw);
 
   function go(step: number) {
     setIndex((current) => (current + step + frames.length) % frames.length);
@@ -129,6 +137,8 @@ export function StreetViewer({
 
   async function save() {
     if (!selected.length || !note.trim()) return;
+    setSaveError("");
+    const shape = selected.length === 1 && shapeComplete(mark) ? mark : null;
     const item: SeqAnnotation = {
       id: `ann_${Date.now()}`,
       category,
@@ -137,38 +147,56 @@ export function StreetViewer({
       assignee: assignee.trim(),
       dueOn,
       targetIds: selected,
-      mark: selected.length === 1 ? mark : null,
+      mark: shape,
+      observedAt: dateTimeValueToIso(observedAt) ?? new Date().toISOString(),
     };
+    if (persist) {
+      const response = await fetch("/api/annotations", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          scope: persist.scope,
+          sequenceId: persist.sequenceId ?? null,
+          inspectionId: persist.inspectionId ?? null,
+          category: item.category,
+          severity: item.severity,
+          note: item.note,
+          assignee: item.assignee,
+          dueOn: item.dueOn || null,
+          observedAt: item.observedAt,
+          targets: frames
+            .filter((entry) => item.targetIds.includes(entry.id))
+            .map((entry) => ({
+              id: entry.id,
+              lat: entry.lat,
+              lng: entry.lng,
+              shape: item.mark,
+            })),
+        }),
+      });
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as { error?: string } | null;
+        setSaveError(body?.error ?? "Não foi possível gravar a anotação.");
+        return;
+      }
+      const body = (await response.json().catch(() => null)) as { id?: string } | null;
+      if (body?.id) item.id = body.id;
+    }
     setAnnotations((current) => [item, ...current]);
     setNote("");
     setMark(null);
-    if (!persist) return;
-    await fetch("/api/annotations", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        scope: persist.scope,
-        sequenceId: persist.sequenceId ?? null,
-        inspectionId: persist.inspectionId ?? null,
-        category: item.category,
-        severity: item.severity,
-        note: item.note,
-        assignee: item.assignee,
-        dueOn: item.dueOn || null,
-        targets: frames
-          .filter((entry) => item.targetIds.includes(entry.id))
-          .map((entry) => ({
-            id: entry.id,
-            lat: entry.lat,
-            lng: entry.lng,
-            markKind: item.mark && item.targetIds.length === 1 ? item.mark.kind : null,
-            mark: item.mark && item.targetIds.length === 1 ? item.mark : null,
-          })),
-      }),
-    });
+    setDraw(null);
+    setObservedAt(localDateTimeValue());
   }
 
-  const activeMark = visible.find((item) => item.mark && item.targetIds.includes(frame?.id ?? "") && item.targetIds.length === 1)?.mark;
+  const sketchItems: SketchItem[] = visible
+    .filter((item) => item.mark && item.targetIds.length === 1 && item.targetIds[0] === frame?.id)
+    .map((item) => ({
+      id: item.id,
+      shape: item.mark as Shape,
+      color: presetById(item.category).color,
+      title: `${presetById(item.category).label}: ${item.note}`,
+    }));
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -178,42 +206,28 @@ export function StreetViewer({
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-[minmax(0,1.2fr)_320px]">
         <div className="flex min-w-0 flex-col gap-3">
-          <div
-            className="relative h-[min(62vh,560px)] overflow-hidden rounded-xl bg-ink"
-            onPointerDown={(event) => {
-              if (!draw || !frame) return;
-              const rect = event.currentTarget.getBoundingClientRect();
-              const x = (event.clientX - rect.left) / rect.width;
-              const y = (event.clientY - rect.top) / rect.height;
-              const move = (ev: PointerEvent) => {
-                const nx = (ev.clientX - rect.left) / rect.width;
-                const ny = (ev.clientY - rect.top) / rect.height;
-                setMark({
-                  kind: draw,
-                  x: Math.min(x, nx),
-                  y: Math.min(y, ny),
-                  w: Math.abs(nx - x),
-                  h: Math.abs(ny - y),
-                });
-              };
-              const up = () => {
-                window.removeEventListener("pointermove", move);
-                window.removeEventListener("pointerup", up);
-              };
-              window.addEventListener("pointermove", move);
-              window.addEventListener("pointerup", up);
-            }}
-          >
+          <div className="relative h-[min(62vh,560px)] overflow-hidden rounded-xl bg-ink">
             {live ? <div ref={liveRef} className="h-full w-full" /> : null}
             {frame && !live ? (
-              pano ? (
+              pano && !draw ? (
                 <Pano src={frame.src} />
               ) : (
-                <img src={frame.src} alt="" className="h-full w-full object-contain" draggable={false} />
+                <SketchImage
+                  src={frame.src}
+                  alt=""
+                  className="h-full w-full"
+                  items={sketchItems}
+                  draft={selected.length === 1 && selected[0] === frame.id ? mark : null}
+                  draftColor={color}
+                  tool={draw}
+                  onDraftChange={(shape) => {
+                    if (!frame) return;
+                    if (!(selected.length === 1 && selected[0] === frame.id)) setSelected([frame.id]);
+                    setMark(shape);
+                  }}
+                />
               )
             ) : null}
-            {mark ? <MarkOverlay mark={mark} color={color} /> : null}
-            {activeMark ? <MarkOverlay mark={activeMark} color={presetById(visible.find((item) => item.mark)?.category ?? "outro").color} /> : null}
             <div className="absolute bottom-3 left-3 right-3 flex justify-between gap-2">
               <Button variant="secondary" onClick={() => go(-1)}>Anterior</Button>
               <span className="rounded-full bg-black/60 px-3 py-1 text-xs text-white">
@@ -315,16 +329,36 @@ export function StreetViewer({
                 {level === "media" ? "Média" : level === "alta" ? "Alta" : "Baixa"}
               </Button>
             ))}
-            <Button type="button" variant={draw === "box" ? "default" : "outline"} onClick={() => setDraw(draw === "box" ? null : "box")}>
-              Caixa
-            </Button>
-            <Button type="button" variant={draw === "arrow" ? "default" : "outline"} onClick={() => setDraw(draw === "arrow" ? null : "arrow")}>
-              Seta
-            </Button>
             <Button type="button" variant={lasso ? "default" : "outline"} onClick={() => setLasso((value) => !value)}>
               Selecionar no mapa
             </Button>
           </div>
+          <div className="mt-3 rounded-lg border border-dashed border-border p-3">
+            <p className="mb-2 text-sm font-medium">Marcar na foto</p>
+            <SketchToolbar
+              tool={draw}
+              onTool={(next) => {
+                setDraw(next);
+                if (next && frame && !(selected.length === 1 && selected[0] === frame.id)) setSelected([frame.id]);
+              }}
+              draft={mark}
+              onDraftChange={setMark}
+            />
+            {mark && selected.length > 1 ? (
+              <p className="mt-1 text-xs text-destructive">O desenho só é gravado quando a seleção tem uma imagem.</p>
+            ) : null}
+          </div>
+          <label className="mt-3 block text-sm">
+            Data e hora
+            <input
+              className="mt-1 h-10 w-full rounded-lg border border-input px-3 text-sm"
+              type="datetime-local"
+              value={observedAt}
+              onChange={(event) => setObservedAt(event.target.value)}
+              aria-label="Data e hora da anotação"
+              data-observed-at
+            />
+          </label>
           <textarea
             className="mt-3 min-h-20 w-full rounded-lg border border-input px-3 py-2 text-sm"
             value={note}
@@ -338,6 +372,7 @@ export function StreetViewer({
           <Button type="submit" className="mt-3 h-10" disabled={!selected.length || !note.trim()}>
             Gravar anotação
           </Button>
+          {saveError ? <p className="mt-2 text-sm text-destructive">{saveError}</p> : null}
         </form>
         <div className="rounded-xl border border-border bg-white p-4">
           <div className="flex items-center justify-between gap-2">
@@ -360,6 +395,10 @@ export function StreetViewer({
                     {item.targetIds.length} imagens · {item.severity === "alta" ? "Alta" : item.severity === "media" ? "Média" : "Baixa"}
                     {item.assignee ? ` · ${item.assignee}` : ""}
                     {item.dueOn ? ` · prazo ${item.dueOn}` : ""}
+                    {item.mark ? ` · ${SHAPE_LABELS[item.mark.kind].toLowerCase()} na foto` : ""}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {item.observedAt ? new Date(item.observedAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : ""}
                   </p>
                 </li>
               );
@@ -368,41 +407,6 @@ export function StreetViewer({
         </div>
       </section>
     </div>
-  );
-}
-
-function MarkOverlay({
-  mark,
-  color,
-}: {
-  mark: NonNullable<SeqAnnotation["mark"]>;
-  color: string;
-}) {
-  if (mark.kind === "arrow") {
-    return (
-      <svg className="pointer-events-none absolute inset-0 h-full w-full">
-        <line
-          x1={`${mark.x * 100}%`}
-          y1={`${mark.y * 100}%`}
-          x2={`${(mark.x + mark.w) * 100}%`}
-          y2={`${(mark.y + mark.h) * 100}%`}
-          stroke={color}
-          strokeWidth="4"
-        />
-      </svg>
-    );
-  }
-  return (
-    <span
-      className="pointer-events-none absolute border-2"
-      style={{
-        left: `${mark.x * 100}%`,
-        top: `${mark.y * 100}%`,
-        width: `${mark.w * 100}%`,
-        height: `${mark.h * 100}%`,
-        borderColor: color,
-      }}
-    />
   );
 }
 
@@ -429,7 +433,7 @@ function Pano({ src }: { src: string }) {
           const ly = ((y / h) - 0.5) * fov * (h / w);
           const len = Math.hypot(lx, ly, 1);
           let vx = lx / len;
-          let vy = ly / len;
+          const vy = ly / len;
           let vz = 1 / len;
           const cy = Math.cos(yaw.current);
           const sy = Math.sin(yaw.current);

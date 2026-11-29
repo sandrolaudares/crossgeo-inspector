@@ -2,6 +2,7 @@ import { createAnnotation } from "@/lib/annotations";
 import { requireOwner, requireUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { ANNOTATION_PRESETS } from "@/lib/presets";
+import { sanitizeShape } from "@/lib/shapes";
 
 export async function POST(request: Request) {
   const body = await request.json();
@@ -38,13 +39,19 @@ export async function POST(request: Request) {
     note,
     assignee: String(body.assignee ?? ""),
     dueOn: body.dueOn ? String(body.dueOn) : null,
-    targets: targets.slice(0, 80).map((target: { id?: string; lat?: number; lng?: number; markKind?: "box" | "arrow"; mark?: { x: number; y: number; w: number; h: number } }) => ({
+    observedAt: normalizeWhen(body.observedAt),
+    targets: targets.slice(0, 80).map((target: { id?: string; lat?: number; lng?: number; shape?: unknown }) => ({
       id: String(target.id ?? ""),
       lat: typeof target.lat === "number" ? target.lat : null,
       lng: typeof target.lng === "number" ? target.lng : null,
-      markKind: target.markKind === "box" || target.markKind === "arrow" ? target.markKind : null,
-      mark: target.mark ?? null,
+      shape: sanitizeShape(target.shape),
     })),
   });
   return Response.json({ id });
+}
+
+function normalizeWhen(value: unknown) {
+  if (typeof value !== "string" || !value) return null;
+  const time = Date.parse(value);
+  return Number.isNaN(time) ? null : new Date(time).toISOString();
 }

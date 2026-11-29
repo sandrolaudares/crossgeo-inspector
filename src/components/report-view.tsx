@@ -34,7 +34,18 @@ export function ReportView({ bundle, shareToken }: { bundle: Bundle; shareToken?
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">{moduleInfo.title}</p>
         </div>
-        <PrintButton />
+        <div className="no-print flex flex-wrap gap-2">
+          <a
+            href={`/api/inspections/${bundle.inspection.id}/pdf${shareToken ? `?share=${encodeURIComponent(shareToken)}` : ""}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-10 items-center rounded-lg border border-input bg-white px-3 text-sm font-medium"
+            data-pdf-button
+          >
+            Gerar PDF (prévia do relatório)
+          </a>
+          <PrintButton />
+        </div>
       </header>
 
       <section className="mt-6 grid gap-2 text-sm sm:grid-cols-2">

@@ -1,10 +1,21 @@
 import "server-only";
+import { legacyToShape, parseShape, type Shape } from "./shapes";
 import { randomBytes } from "crypto";
 import type { GeoFeature } from "./geo";
 import { featureBounds, pointInFeature } from "./geo";
 import { CAMPAIGN_COLORS, type ModuleId, type Severity } from "./modules";
 import { getDb } from "./db";
 import { removeInspectionMedia } from "./paths";
+
+export type CampaignVideo = {
+  status: "recebendo" | "processando" | "pronto";
+  mime: string;
+  size: number;
+  startedAt: string | null;
+  durationS: number | null;
+  /** Trilha com tempo: [lng, lat, segundo do vídeo]. */
+  track: [number, number, number][];
+};
 
 export type LineString = { type: "LineString"; coordinates: [number, number][] };
 
@@ -30,6 +41,8 @@ export type Bundle = {
     color: string;
     /** Sequência pública do Mapillary de onde vieram os quadros, quando houver. */
     mapillarySequenceId: string | null;
+    /** Vídeo gravado no celular pelo coletor offline (null quando não há). */
+    video: CampaignVideo | null;
   }[];
   frames: {
     id: string;
@@ -48,6 +61,8 @@ export type Bundle = {
     creditUrl: string | null;
     /** Imagem do Mapillary que originou o quadro: abre o visor tipo Street View. */
     mapillaryImageId: string | null;
+    /** Segundo do vídeo da campanha em que o quadro foi capturado. */
+    videoT: number | null;
   }[];
   pendencias: {
     id: string;
@@ -67,6 +82,8 @@ export type Bundle = {
     note: string;
     pinX: number | null;
     pinY: number | null;
+    shape: Shape | null;
+    observedAt: string | null;
     createdAt: string;
   }[];
   shareToken: string | null;
@@ -172,6 +189,13 @@ function bundleFrom(inspection: InspectionSql): Bundle {
       notes: string;
       track_json: string | null;
       mapillary_sequence_id: string | null;
+      video_path: string | null;
+      video_mime: string | null;
+      video_size: number | null;
+      video_status: string | null;
+      video_started_at: string | null;
+      video_duration_s: number | null;
+      video_track_json: string | null;
     }[]
   ).map((row, index) => ({
     id: row.id,
@@ -181,6 +205,16 @@ function bundleFrom(inspection: InspectionSql): Bundle {
     track: parseJson<LineString>(row.track_json),
     color: CAMPAIGN_COLORS[index % CAMPAIGN_COLORS.length],
     mapillarySequenceId: row.mapillary_sequence_id ?? null,
+    video: row.video_status
+      ? {
+          status: (row.video_status as CampaignVideo["status"]) ?? "recebendo",
+          mime: row.video_mime ?? "video/mp4",
+          size: row.video_size ?? 0,
+          startedAt: row.video_started_at,
+          durationS: row.video_duration_s,
+          track: parseJson<[number, number, number][]>(row.video_track_json) ?? [],
+        }
+      : null,
   }));
   const frames = (
     db.prepare(
@@ -203,6 +237,7 @@ function bundleFrom(inspection: InspectionSql): Bundle {
       credit_license: string | null;
       credit_url: string | null;
       mapillary_image_id: string | null;
+      video_t: number | null;
     }[]
   ).map((row) => ({
     id: row.id,
@@ -220,6 +255,7 @@ function bundleFrom(inspection: InspectionSql): Bundle {
     creditLicense: row.credit_license,
     creditUrl: row.credit_url,
     mapillaryImageId: row.mapillary_image_id || mapillaryIdFromUrl(row.credit_url),
+    videoT: row.video_t ?? null,
   }));
   const observations = (
     db.prepare(
@@ -236,6 +272,8 @@ function bundleFrom(inspection: InspectionSql): Bundle {
       note: string;
       pin_x: number | null;
       pin_y: number | null;
+      shape_json: string | null;
+      observed_at: string | null;
       created_at: string;
     }[]
   ).map((row) => ({
@@ -246,6 +284,10 @@ function bundleFrom(inspection: InspectionSql): Bundle {
     note: row.note,
     pinX: row.pin_x,
     pinY: row.pin_y,
+    shape:
+      parseShape(row.shape_json) ??
+      (row.pin_x != null && row.pin_y != null ? legacyToShape(null, { x: row.pin_x, y: row.pin_y }) : null),
+    observedAt: row.observed_at,
     createdAt: row.created_at,
   }));
   const share = db
@@ -300,16 +342,30 @@ export function createInspection(input: {
   location: string;
   description: string;
   userId: string;
+  lat?: number | null;
+  lng?: number | null;
 }) {
   const id = `insp_${randomBytes(5).toString("hex")}`;
   const now = new Date().toISOString();
   getDb()
     .prepare(
       `INSERT INTO inspections
-        (id, title, module, client, location, description, perimeter_json, is_demo, created_at, updated_at, user_id)
-       VALUES (?, ?, ?, ?, ?, ?, NULL, 0, ?, ?, ?)`,
+        (id, title, module, client, location, description, perimeter_json, is_demo, created_at, updated_at, user_id, created_lat, created_lng)
+       VALUES (?, ?, ?, ?, ?, ?, NULL, 0, ?, ?, ?, ?, ?)`,
     )
-    .run(id, input.title, input.module, input.client, input.location, input.description, now, now, input.userId);
+    .run(
+      id,
+      input.title,
+      input.module,
+      input.client,
+      input.location,
+      input.description,
+      now,
+      now,
+      input.userId,
+      input.lat ?? null,
+      input.lng ?? null,
+    );
   return id;
 }
 
@@ -461,6 +517,8 @@ export function addObservation(input: {
   note: string;
   pinX: number | null;
   pinY: number | null;
+  shape?: Shape | null;
+  observedAt?: string | null;
 }) {
   const db = getDb();
   const owner = db
@@ -474,9 +532,20 @@ export function addObservation(input: {
   const id = `obs_${randomBytes(5).toString("hex")}`;
   const now = new Date().toISOString();
   db.prepare(
-    `INSERT INTO observations (id, frame_id, category, severity, note, pin_x, pin_y, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run(id, input.frameId, input.category, input.severity, input.note, input.pinX, input.pinY, now);
+    `INSERT INTO observations (id, frame_id, category, severity, note, pin_x, pin_y, shape_json, observed_at, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(
+    id,
+    input.frameId,
+    input.category,
+    input.severity,
+    input.note,
+    input.pinX,
+    input.pinY,
+    input.shape ? JSON.stringify(input.shape) : null,
+    input.observedAt ?? now,
+    now,
+  );
   db.prepare("UPDATE inspections SET updated_at = ? WHERE id = ?").run(now, owner.inspectionId);
   return id;
 }

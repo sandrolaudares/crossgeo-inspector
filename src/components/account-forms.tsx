@@ -178,6 +178,6 @@ export function AdminLogin() {
 
 /** Only same-site paths under /app are accepted as a post-login destination. */
 function safeNext(next?: string) {
-  if (!next || !next.startsWith("/app") || next.startsWith("//") || next.includes("\\")) return "/app";
+  if (!next || !(next.startsWith("/app") || next.startsWith("/coletor")) || next.startsWith("//") || next.includes("\\")) return "/app";
   return next;
 }

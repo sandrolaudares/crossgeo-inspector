@@ -12,7 +12,7 @@ export const metadata = { title: "Entrar" };
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   await live();
   const { next } = await searchParams;
-  const target = next && next.startsWith("/app") && !next.startsWith("//") ? next : "/app";
+  const target = next && (next.startsWith("/app") || next.startsWith("/coletor")) && !next.startsWith("//") ? next : "/app";
   if (await currentUser()) redirect(target);
   return (
     <AccountShell>

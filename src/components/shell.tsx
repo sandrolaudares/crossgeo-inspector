@@ -50,6 +50,9 @@ export function AppHeader({ userName }: { userName: string | null }) {
           <Link href="/app/nova" className={link}>
             Nova vistoria
           </Link>
+          <a href="/coletor" className={link}>
+            Coletor offline (app)
+          </a>
           <Link href="/" className={link}>
             Site
           </Link>

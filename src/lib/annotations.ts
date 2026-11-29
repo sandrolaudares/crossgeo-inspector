@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "crypto";
 import { getDb } from "./db";
 import { presetById } from "./presets";
+import { legacyToShape, parseShape, type Shape } from "./shapes";
 
 export type StoredAnnotation = {
   id: string;
@@ -15,13 +16,13 @@ export type StoredAnnotation = {
   note: string;
   assignee: string;
   dueOn: string | null;
+  observedAt: string | null;
   createdAt: string;
   targets: {
     id: string;
     lat: number | null;
     lng: number | null;
-    markKind: "box" | "arrow" | null;
-    mark: { x: number; y: number; w: number; h: number } | null;
+    shape: Shape | null;
   }[];
 };
 
@@ -35,6 +36,7 @@ type Row = {
   note: string;
   assignee: string;
   due_on: string | null;
+  observed_at: string | null;
   created_at: string;
 };
 
@@ -58,7 +60,7 @@ function hydrate(row: Row): StoredAnnotation {
     target_id: string;
     lat: number | null;
     lng: number | null;
-    mark_kind: "box" | "arrow" | null;
+    mark_kind: string | null;
     mark_json: string | null;
   }[];
   const preset = presetById(row.category);
@@ -74,13 +76,13 @@ function hydrate(row: Row): StoredAnnotation {
     note: row.note,
     assignee: row.assignee,
     dueOn: row.due_on,
+    observedAt: row.observed_at ?? row.created_at,
     createdAt: row.created_at,
     targets: targets.map((target) => ({
       id: target.target_id,
       lat: target.lat,
       lng: target.lng,
-      markKind: target.mark_kind,
-      mark: target.mark_json ? JSON.parse(target.mark_json) : null,
+      shape: readShape(target.mark_kind, target.mark_json),
     })),
   };
 }
@@ -94,12 +96,12 @@ export function createAnnotation(input: {
   note: string;
   assignee?: string;
   dueOn?: string | null;
+  observedAt?: string | null;
   targets: {
     id: string;
     lat?: number | null;
     lng?: number | null;
-    markKind?: "box" | "arrow" | null;
-    mark?: { x: number; y: number; w: number; h: number } | null;
+    shape?: Shape | null;
   }[];
 }) {
   const db = getDb();
@@ -107,8 +109,8 @@ export function createAnnotation(input: {
   const now = new Date().toISOString();
   db.prepare(
     `INSERT INTO annotations
-      (id, scope, sequence_id, inspection_id, category, severity, note, assignee, due_on, created_at, is_demo)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`,
+      (id, scope, sequence_id, inspection_id, category, severity, note, assignee, due_on, observed_at, created_at, is_demo)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`,
   ).run(
     id,
     input.scope,
@@ -119,6 +121,7 @@ export function createAnnotation(input: {
     input.note,
     input.assignee ?? "",
     input.dueOn ?? null,
+    input.observedAt ?? now,
     now,
   );
   const insert = db.prepare(
@@ -131,9 +134,19 @@ export function createAnnotation(input: {
       target.id,
       target.lat ?? null,
       target.lng ?? null,
-      target.markKind ?? null,
-      target.mark ? JSON.stringify(target.mark) : null,
+      target.shape ? target.shape.kind : null,
+      target.shape ? JSON.stringify(target.shape) : null,
     );
   }
   return id;
+}
+
+function readShape(kind: string | null, json: string | null): Shape | null {
+  if (!kind || !json) return null;
+  if (kind === "point" || kind === "line" || kind === "polygon") return parseShape(json);
+  try {
+    return legacyToShape(kind, JSON.parse(json));
+  } catch {
+    return null;
+  }
 }

@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { MapillaryView } from "./mapillary-view";
 import { ObraSuite } from "./obra-suite";
 import { PhotoMap } from "./photo-map";
+import { VideoSync } from "./video-sync";
+import { SketchImage, SketchToolbar } from "./photo-sketch";
 import { ModuleIcon } from "./module-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -22,6 +24,7 @@ import { formatCoord, formatMeters, formatWhen } from "@/lib/format";
 import { geometryFromPerimeterFile, type GeoFeature } from "@/lib/geo";
 import { GEOLAUDO_URL, MODULES, SEVERITIES, severityLabel, type Severity } from "@/lib/modules";
 import type { Bundle } from "@/lib/store";
+import { dateTimeValueToIso, localDateTimeValue, shapeComplete, SHAPE_LABELS, type Shape, type ShapeKind } from "@/lib/shapes";
 
 const field =
   "h-10 w-full rounded-lg border border-input bg-white px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
@@ -44,7 +47,12 @@ export function Workspace({
   const [category, setCategory] = useState(MODULES[bundle.inspection.module].categories[0]);
   const [severity, setSeverity] = useState<Severity>("media");
   const [note, setNote] = useState("");
-  const [pin, setPin] = useState<{ x: number; y: number } | null>(null);
+  const [shape, setShape] = useState<Shape | null>(null);
+  const [tool, setTool] = useState<ShapeKind | null>(null);
+  const [observedAt, setObservedAt] = useState(() => localDateTimeValue());
+  const setPin = (value: null) => {
+    setShape(value);
+  };
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -130,8 +138,8 @@ export function Workspace({
         category,
         severity,
         note,
-        pinX: pin?.x ?? null,
-        pinY: pin?.y ?? null,
+        shape: shapeComplete(shape) ? shape : null,
+        observedAt: dateTimeValueToIso(observedAt),
       }),
     });
     setBusy(false);
@@ -141,7 +149,9 @@ export function Workspace({
       return;
     }
     setNote("");
-    setPin(null);
+    setShape(null);
+    setTool(null);
+    setObservedAt(localDateTimeValue());
     setMessage("Observação registrada.");
     router.refresh();
   }
@@ -239,6 +249,15 @@ export function Workspace({
               Nova campanha
             </Link>
           )}
+          <a
+            href={`/api/inspections/${bundle.inspection.id}/pdf${token ? `?share=${encodeURIComponent(token)}` : ""}`}
+            target="_blank"
+            rel="noreferrer"
+            className={buttonVariants({ className: "h-10 px-3" })}
+            data-pdf-button
+          >
+            Gerar PDF (prévia do relatório)
+          </a>
           <Link href={reportHref} className={buttonVariants({ variant: "outline", className: "h-10" })}>
             Relatório
           </Link>
@@ -331,7 +350,21 @@ export function Workspace({
         </section>
       ) : null}
 
-      {bundle.frames.length === 0 ? (
+      {bundle.campaigns.some((campaign) => campaign.video) ? (
+        <VideoSync
+          bundle={bundle}
+          token={token}
+          activeFrameId={active?.id ?? null}
+          onFrame={(id) => {
+            setActiveId(id);
+            setBetween(null);
+            setPin(null);
+            if (campaignFilter !== "all") setCampaignFilter("all");
+          }}
+        />
+      ) : null}
+
+      {bundle.frames.length === 0 && !bundle.campaigns.some((campaign) => campaign.track) ? (
         <section className="rounded-xl border border-dashed border-border bg-white px-6 py-16 text-center">
           <h2 className="text-xl font-semibold">Nenhum quadro ainda</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
@@ -427,7 +460,7 @@ export function Workspace({
                       <span className="text-muted-foreground">
                         {street
                           ? "Arraste a foto e use as setas dentro dela para andar pela rua."
-                          : "Foto guardada na vistoria; clique para marcar observações."}
+                          : "Foto guardada na vistoria; desenhe nela pela nova observação."}
                       </span>
                     </div>
                   ) : null}
@@ -452,46 +485,29 @@ export function Workspace({
                     </p>
                   ) : null}
                   <div className={`relative overflow-hidden rounded-xl border border-border bg-ink ${street ? "hidden" : ""}`}>
-                    <img
+                    <SketchImage
                       src={imageUrl(active.id)}
                       alt={`Quadro ${active.seq}`}
-                      className="mx-auto max-h-[58vh] w-full object-contain"
-                      onClick={(event) => {
-                        if (readOnly) return;
-                        const rect = event.currentTarget.getBoundingClientRect();
-                        setPin({
-                          x: Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)),
-                          y: Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height)),
-                        });
-                      }}
+                      className="h-[min(58vh,520px)] min-h-64 w-full"
+                      items={observations
+                        .filter((item) => item.shape)
+                        .map((item) => ({
+                          id: item.id,
+                          shape: item.shape as Shape,
+                          color: item.severity === "alta" ? "#9b2c2c" : item.severity === "media" ? "#b45309" : "#0b5d3b",
+                          title: `${item.category}: ${item.note}`,
+                        }))}
+                      draft={shape}
+                      tool={readOnly ? null : tool}
+                      onDraftChange={setShape}
                     />
-                    {observations.map((item) =>
-                      item.pinX == null || item.pinY == null ? null : (
-                        <span
-                          key={item.id}
-                          title={`${item.category}: ${item.note}`}
-                          className="absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white"
-                          style={{
-                            left: `${item.pinX * 100}%`,
-                            top: `${item.pinY * 100}%`,
-                            background: item.severity === "alta" ? "#9b2c2c" : item.severity === "media" ? "#b45309" : "#0b5d3b",
-                          }}
-                        />
-                      ),
-                    )}
-                    {pin ? (
-                      <span
-                        className="absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-primary"
-                        style={{ left: `${pin.x * 100}%`, top: `${pin.y * 100}%` }}
-                      />
-                    ) : null}
                   </div>
                   <p className="text-xs leading-5 text-muted-foreground">
                     {formatCoord(active.lat, active.lng)}
                     {active.altitude != null ? ` · altitude ${active.altitude.toFixed(0)} m` : ""}
                     {active.heading != null ? ` · direção ${Math.round(active.heading)}°` : ""}
                     {active.inside == null ? "" : active.inside ? " · dentro do perímetro" : " · fora do perímetro"}
-                    {readOnly ? "" : " · clique na foto para marcar o ponto da observação."}
+                    {readOnly ? "" : " · use Ponto, Linha ou Polígono na nova observação para desenhar na foto."}
                     {" "}Setas do teclado mudam o quadro.
                   </p>
                   {active.creditAuthor ? (
@@ -574,7 +590,8 @@ export function Workspace({
                           </span>
                           <span className="mt-1 block text-sm leading-6">{item.note || "Sem nota."}</span>
                           <span className="mt-1 block text-xs text-muted-foreground">
-                            {campaign?.name} · quadro {frame?.seq} · {formatWhen(item.createdAt)}
+                            {campaign?.name} · quadro {frame?.seq} · {formatWhen(item.observedAt ?? item.createdAt)}
+                            {item.shape ? ` · ${SHAPE_LABELS[item.shape.kind].toLowerCase()} na foto` : ""}
                           </span>
                         </button>
                         {readOnly ? null : (
@@ -620,6 +637,27 @@ export function Workspace({
                     </Button>
                   ))}
                 </div>
+                <div className="rounded-lg border border-dashed border-border p-3">
+                  <p className="mb-2 text-sm font-medium">Marcar na foto</p>
+                  <SketchToolbar
+                    tool={tool}
+                    onTool={(next) => {
+                      setTool(next);
+                      if (next) setView("foto");
+                    }}
+                    draft={shape}
+                    onDraftChange={setShape}
+                  />
+                </div>
+                <label className="text-sm font-medium" htmlFor="observado-em">Data e hora</label>
+                <input
+                  id="observado-em"
+                  type="datetime-local"
+                  className={field}
+                  value={observedAt}
+                  onChange={(event) => setObservedAt(event.target.value)}
+                  data-observed-at
+                />
                 <Textarea
                   value={note}
                   onChange={(event) => setNote(event.target.value)}

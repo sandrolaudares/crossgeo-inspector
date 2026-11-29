@@ -42,6 +42,30 @@ Mudanças de 29/11/2026, em commits separados:
 2. Celular: o menu do topo não transborda mais em telas de 360–412 px. Logo e **Sair** ficam na primeira linha e os links passam para uma segunda linha com rolagem própria. As faixas de miniaturas e os botões do visor também não alargam mais a página.
 3. `/api/mapillary/token` restrito ao próprio site.
 
+## Coletor offline (PWA)
+
+Em `/coletor` o celular instala o Coletor de campo como aplicativo (Chrome: "Instalar app"; iPhone: Compartilhar > "Adicionar à Tela de Início").
+Abra uma vez com internet e já logado; depois ele abre sem sinal.
+
+- Grava vídeo da câmera traseira com a trilha GPS (até 12 minutos por gravação, ~1,5 Mbit/s).
+- Durante a gravação, "Anotar" congela o quadro: desenhe ponto, linha ou polígono, escolha categoria e severidade, escreva a nota e ajuste a data/hora.
+- Tudo fica no IndexedDB do aparelho e sobe sozinho quando a internet volta, em partes de 4 MB com retomada (idempotente).
+- No painel web, a vistoria mostra o vídeo sincronizado com um marcador andando na trilha; tocar numa anotação leva o vídeo àquele instante.
+- Limites do servidor (volume de 1 GB): `OFFLINE_MAX_VIDEO_MB` (150 por gravação), `OFFLINE_USER_QUOTA_MB` (300 por conta) e `OFFLINE_DISK_RESERVE_MB` (250 livres sempre).
+
+## Desenho nas fotos e prévia do relatório em PDF
+
+- Nas fotos (vistorias e visor tipo Street View) a observação pode ter um desenho: ponto, linha ou polígono, com data/hora editável.
+- O botão "Gerar PDF (prévia do relatório)" (vistorias, links compartilhados e demonstrações) gera no servidor um PDF com o mapa e as bolinhas numeradas e, para cada ponto, a foto pequena com o desenho e as anotações. Rota: `/api/inspections/<id>/pdf`.
+
+## Alertas
+
+Em `/app/alertas` cada conta cadastra até 5 contatos que recebem um aviso quando a conta cria uma vistoria (pelo painel ou pelo coletor offline). Ninguém vê os contatos de outra conta.
+
+- E-mail: sai por `SMTP_FROM` (suporte@crossgeo.com.br).
+- WhatsApp: sai pelo número da CrossGeo pela WhatsApp Cloud API (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`). Mensagens iniciadas pela empresa exigem um modelo aprovado na Meta (`WHATSAPP_TEMPLATE`, parâmetros: vistoria, operador, data/hora, local, link). Fica desligado até `WHATSAPP_ALERTS_ENABLED=true`, e só para as contas em `ALERT_WHATSAPP_EMAILS` (ou `*`).
+- `ALERTS_PAUSED=true` suspende todos os envios (testes automatizados); `ALERT_MAX_PER_DAY` limita os avisos por conta.
+
 ## Rodar localmente
 
 Requisito: Node.js 22.

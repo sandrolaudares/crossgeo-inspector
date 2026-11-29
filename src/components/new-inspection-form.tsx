@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ModuleIcon } from "./module-icon";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,20 @@ export function NewInspectionForm({ initialModule }: { initialModule?: string })
   const [description, setDescription] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [position, setPosition] = useState<{ lat: number; lng: number; accuracy: number } | null>(null);
+  const [gpsNote, setGpsNote] = useState("Obtendo a localização do aparelho…");
+
+  useEffect(() => {
+    if (!("geolocation" in navigator)) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setPosition({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy });
+        setGpsNote("");
+      },
+      () => setGpsNote("Localização não autorizada. A vistoria será criada sem coordenada."),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+    );
+  }, []);
 
   return (
     <form
@@ -31,7 +45,15 @@ export function NewInspectionForm({ initialModule }: { initialModule?: string })
         const response = await fetch("/api/inspections", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ title, module: moduleId, client, location, description }),
+          body: JSON.stringify({
+            title,
+            module: moduleId,
+            client,
+            location,
+            description,
+            lat: position?.lat ?? null,
+            lng: position?.lng ?? null,
+          }),
         });
         const body = (await response.json().catch(() => ({}))) as { id?: string; error?: string };
         setBusy(false);
@@ -46,7 +68,13 @@ export function NewInspectionForm({ initialModule }: { initialModule?: string })
       <div>
         <h1 className="text-3xl font-semibold tracking-tight">Nova vistoria</h1>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          Escolha o módulo. As categorias de observação acompanham essa escolha.
+          Escolha o módulo. As categorias de observação acompanham essa escolha. Ao criar, os contatos da configuração de
+          alertas da sua conta são avisados (e-mail e, quando liberado, WhatsApp).
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground" data-gps-status>
+          {position
+            ? `Localização: ${position.lat.toFixed(5)}, ${position.lng.toFixed(5)} (±${Math.round(position.accuracy)} m)`
+            : gpsNote}
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">

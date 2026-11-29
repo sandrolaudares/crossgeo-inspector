@@ -29,6 +29,17 @@ export function InfraStudio({ annotations }: { annotations: CatalogAnnotation[] 
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-6">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <a
+          href={`/api/inspections/demo-infra/pdf?sequence=${encodeURIComponent(sequence.sequence)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-medium text-white"
+          data-pdf-button
+        >
+          Gerar PDF (prévia do relatório)
+        </a>
+      </div>
       <div className="flex min-w-0 gap-2 overflow-x-auto">
         {sequences.map((item) => (
           <button
@@ -53,13 +64,13 @@ export function InfraStudio({ annotations }: { annotations: CatalogAnnotation[] 
       />
       <p className="text-xs text-muted-foreground">
         Exportar anotações:{" "}
-        <a className="underline" href="/api/inspections/demo-infra/export?format=geojson">GeoJSON</a>
+        <a className="underline" download href={"/api/inspections/demo-infra/export?format=geojson"}>GeoJSON</a>
         {" · "}
-        <a className="underline" href="/api/inspections/demo-infra/export?format=kml">KML</a>
+        <a className="underline" download href={"/api/inspections/demo-infra/export?format=kml"}>KML</a>
         {" · "}
-        <a className="underline" href="/api/inspections/demo-infra/export?format=csv">CSV</a>
+        <a className="underline" download href={"/api/inspections/demo-infra/export?format=csv"}>CSV</a>
         {" · "}
-        <a className="underline" href="/app/inspecao/demo-infra/relatorio">PDF</a>
+        <a className="underline" href={"/app/inspecao/demo-infra/relatorio"}>PDF</a>
       </p>
     </div>
   );

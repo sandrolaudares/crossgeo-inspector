@@ -181,6 +181,51 @@ function migrate(db: Database.Database) {
   ensureColumn(db, "frames", "credit_url", "TEXT");
   ensureColumn(db, "frames", "mapillary_image_id", "TEXT");
   ensureColumn(db, "campaigns", "mapillary_sequence_id", "TEXT");
+  // Desenho (ponto, linha ou polígono) e data/hora informada da observação.
+  ensureColumn(db, "observations", "shape_json", "TEXT");
+  ensureColumn(db, "observations", "observed_at", "TEXT");
+  ensureColumn(db, "annotations", "observed_at", "TEXT");
+  // Quem criou a vistoria e onde (coordenada do celular no momento da criação).
+  ensureColumn(db, "inspections", "created_lat", "REAL");
+  ensureColumn(db, "inspections", "created_lng", "REAL");
+  // Coletor offline (PWA): idempotência pelo id gerado no celular e vídeo gravado no aparelho.
+  ensureColumn(db, "inspections", "client_id", "TEXT");
+  ensureColumn(db, "campaigns", "client_id", "TEXT");
+  ensureColumn(db, "campaigns", "video_path", "TEXT");
+  ensureColumn(db, "campaigns", "video_mime", "TEXT");
+  ensureColumn(db, "campaigns", "video_size", "INTEGER");
+  ensureColumn(db, "campaigns", "video_status", "TEXT");
+  ensureColumn(db, "campaigns", "video_started_at", "TEXT");
+  ensureColumn(db, "campaigns", "video_duration_s", "REAL");
+  ensureColumn(db, "campaigns", "video_track_json", "TEXT");
+  ensureColumn(db, "frames", "video_t", "REAL");
+  db.exec(`
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_inspections_client ON inspections(user_id, client_id) WHERE client_id IS NOT NULL;
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_campaigns_client ON campaigns(inspection_id, client_id) WHERE client_id IS NOT NULL;
+  `);
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS alert_contacts (
+      id TEXT PRIMARY KEY,
+      owner_id TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      value TEXT NOT NULL,
+      label TEXT NOT NULL DEFAULT '',
+      created_by TEXT,
+      created_at TEXT NOT NULL,
+      UNIQUE(owner_id, kind, value)
+    );
+    CREATE TABLE IF NOT EXISTS alert_log (
+      id TEXT PRIMARY KEY,
+      owner_id TEXT,
+      inspection_id TEXT,
+      kind TEXT NOT NULL,
+      target TEXT NOT NULL,
+      status TEXT NOT NULL,
+      detail TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_alert_log_owner ON alert_log(owner_id, created_at);
+  `);
 }
 
 function ensureColumn(db: Database.Database, table: string, column: string, type: string) {

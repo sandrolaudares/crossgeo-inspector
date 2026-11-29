@@ -32,6 +32,7 @@ export function ArenaDashboard() {
         </div>
         <div className="flex gap-2">
           <Link href="/app/inspecao/demo-obra/relatorio" className="rounded-lg bg-primary px-3 py-2 text-sm text-white">Relatório</Link>
+          <a href="/api/inspections/demo-obra/pdf" target="_blank" rel="noreferrer" className="rounded-lg bg-primary px-3 py-2 text-sm text-white" data-pdf-button>Gerar PDF (prévia do relatório)</a>
           <Link href="/app/inspecao/demo-obra/email" className="rounded-lg border border-border bg-white px-3 py-2 text-sm">Prévia do e-mail</Link>
           <Link href="/app/sequencia" className="rounded-lg border border-border bg-white px-3 py-2 text-sm">Sequência</Link>
         </div>

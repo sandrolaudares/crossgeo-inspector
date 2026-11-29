@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { LayerGroup, Map as LeafletMap } from "leaflet";
 import type { GeoFeature } from "@/lib/geo";
+import { subscribeVideoCursor } from "@/lib/video-cursor";
 import "leaflet/dist/leaflet.css";
 
 export type MapFrame = {
@@ -64,10 +65,11 @@ export function PhotoMap({
       const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: "&copy; OpenStreetMap",
+        crossOrigin: true,
       });
       const satellite = L.tileLayer(
         "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-        { maxZoom: 19, attribution: "Tiles &copy; Esri" },
+        { maxZoom: 19, attribution: "Tiles &copy; Esri", crossOrigin: true },
       );
       satellite.addTo(map);
       L.control.layers({ Satélite: satellite, Mapa: osm }, undefined, { position: "topright" }).addTo(map);
@@ -220,6 +222,49 @@ export function PhotoMap({
       rect?.remove();
     };
   }, [lasso, ready]);
+
+  // Marcador que acompanha o player de vídeo da gravação feita no celular.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    let marker: import("leaflet").CircleMarker | null = null;
+    let L: typeof import("leaflet") | null = null;
+    let alive = true;
+    let off: () => void = () => undefined;
+    const onCursor = (cursor: import("@/lib/video-cursor").VideoCursor) => {
+      if (!L || !mapRef.current) return;
+      if (!cursor) {
+        marker?.remove();
+        marker = null;
+        return;
+      }
+      if (!marker) {
+        marker = L.circleMarker([cursor.lat, cursor.lng], {
+          radius: 9,
+          color: "#ffffff",
+          weight: 3,
+          fillColor: "#C2410C",
+          fillOpacity: 1,
+        }).addTo(mapRef.current);
+        marker.getElement?.()?.setAttribute("data-video-cursor", "1");
+      } else {
+        marker.setLatLng([cursor.lat, cursor.lng]);
+      }
+      if (!mapRef.current.getBounds().pad(-0.1).contains([cursor.lat, cursor.lng])) {
+        mapRef.current.panTo([cursor.lat, cursor.lng], { animate: false });
+      }
+    };
+    void import("leaflet").then((mod) => {
+      if (!alive) return;
+      L = mod.default;
+      off = subscribeVideoCursor(onCursor);
+    });
+    return () => {
+      alive = false;
+      off();
+      marker?.remove();
+    };
+  }, [ready]);
 
   return <div ref={host} className="h-full w-full" />;
 }

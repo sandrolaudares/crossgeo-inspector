@@ -32,7 +32,7 @@ export default async function InspectionPage({ params }: { params: Promise<{ id:
 }
 
 function toViewer(item: StoredAnnotation) {
-  const marked = item.targets.find((target) => target.mark && target.markKind);
+  const marked = item.targets.find((target) => target.shape);
   return {
     id: item.id,
     sequenceId: item.sequenceId ?? "",
@@ -42,6 +42,7 @@ function toViewer(item: StoredAnnotation) {
     assignee: item.assignee,
     dueOn: item.dueOn ?? "",
     targetIds: item.targets.map((target) => target.id),
-    mark: marked?.mark && marked.markKind ? { kind: marked.markKind, ...marked.mark } : null,
+    mark: marked?.shape ?? null,
+    observedAt: item.observedAt ?? item.createdAt,
   };
 }
