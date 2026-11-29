@@ -21,6 +21,27 @@ A demonstração de obra está em `/app/inspecao/demo-obra`. A de mineração, c
 
 Para testar a extração de quadros no navegador há um vídeo e uma trilha sintéticos em `samples/` (`video-sintetico.mp4` e `trilha-sintetica.gpx`). As demonstrações do painel usam fotos reais, listadas em `CREDITS.md`. Gere a amostra com `npm run sample` se os arquivos ainda não existirem.
 
+## Acesso e privacidade
+
+- As demonstrações (`demo-obra`, `demo-infra`) são públicas.
+- As páginas `/app/inspecao/<id>` (e `/captura`, `/relatorio`, `/email`) de uma vistoria de usuário exigem login. Sem login, o visitante vai para `/entrar?next=...` e volta à vistoria depois de entrar. Quem está logado mas não é o dono recebe 404, sem título nem coordenadas.
+- O acesso público somente leitura continua pelo link `/s/<token>` gerado em **Compartilhar**. As fotos desse link usam o mesmo token.
+- `/api/mapillary/token` só responde a pedidos do próprio site (cabeçalhos `Sec-Fetch-Site` e `Referer`) e não é guardado em cache. O visor do Mapillary roda no navegador e precisa do token, então use um token de cliente do Mapillary, só de leitura.
+
+## Licença
+
+O código está sob a licença MIT (veja `LICENSE`). As fotos e imagens em `public/` têm licenças próprias, listadas em `CREDITS.md` (CC BY, CC BY-SA e Mapillary CC BY-SA 4.0); a licença MIT não se aplica a elas.
+
+## Origem deste repositório
+
+O código foi escrito por um agente do Cursor no repositório interno `sandro-laudares/tmp-b77819c3fc210d0c` (Cursor Origin), commit `3d33aa7` de 22/11/2026, que é a versão publicada no Fly.io (`crossgeo-inspector`) até 29/11/2026. Ele foi publicado aqui com histórico novo: o primeiro commit é o código original sem alterações, conferido arquivo a arquivo (hash git) com o repositório de origem. Nada foi reconstruído a partir do build.
+
+Mudanças de 29/11/2026, em commits separados:
+
+1. Privacidade: vistorias de usuário deixam de abrir sem login (veja acima).
+2. Celular: o menu do topo não transborda mais em telas de 360–412 px. Logo e **Sair** ficam na primeira linha e os links passam para uma segunda linha com rolagem própria. As faixas de miniaturas e os botões do visor também não alargam mais a página.
+3. `/api/mapillary/token` restrito ao próprio site.
+
 ## Rodar localmente
 
 Requisito: Node.js 22.
